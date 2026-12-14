@@ -1,0 +1,68 @@
+part,action,begin_ms,end_ms,writes,outcome,reason,samples,peak_dps,over10_samples,peak_temp,jaw_pos,jaw_load,shoulder_load
+R2,tip,26845,27811,4,timing_or_status,RuntimeError('stale feedback'),27,0.0,0,35,1689,0,0
+R2,tip,49199,55285,62,complete,,149,4.39453125,0,41,1689,0,0
+R2,turn,74761,75687,8,timing_or_status,RuntimeError('stale feedback'),28,0.0,0,34,1689,0,0
+R2,turn,120100,126055,154,file_access,"PermissionError(13, 'Permission denied')",325,8.7890625,0,40,1689,0,0
+R2,turn,166038,178107,271,complete,,598,8.7890625,0,50,1689,-20,0
+R2,near,202764,225690,574,timing_or_status,RuntimeError('stale video'),1194,13.18359375,2,41,1903,-24,20
+R2,focus,263254,266296,55,timing_or_status,RuntimeError('stale video'),148,8.7890625,0,37,1915,-24,24
+R2,approach,307352,326045,440,complete,,965,13.18359375,4,47,1915,-24,40
+R2,seat,372096,380616,171,complete,,409,13.18359375,1,52,1915,-24,44
+R2,close,409958,440623,567,complete,,1168,8.7890625,0,46,1361,52,44
+R2,open,490216,498295,201,timing_or_status,RuntimeError('stale video'),418,8.7890625,0,51,1548,-28,44
+R3,adjust,47051,77307,775,complete,,1636,8.7890625,0,53,1881,-24,40
+R3,pinch,100542,127642,538,complete,,1115,8.7890625,0,50,1356,52,40
+R3,probe,150105,153244,74,visual,RuntimeError('visual shift'),165,8.7890625,0,42,1356,52,40
+R3,test,206076,208903,51,complete,,140,8.7890625,0,41,1356,52,40
+R3,letgo,249282,268689,492,complete,,1045,8.7890625,0,45,1767,-24,40
+R3,withdraw,307859,325506,443,complete,,950,8.7890625,0,53,1832,-36,188
+R3,side,346421,384173,990,complete,,2072,8.7890625,0,54,1938,-24,28
+R3,cup,474458,489815,285,complete,,631,8.7890625,0,43,1660,28,28
+R3,catch,510040,526720,311,complete,,688,8.7890625,0,53,1356,56,24
+R3,footview,589302,596255,161,timing_or_status,RuntimeError('stale feedback'),362,8.7890625,0,42,1463,-28,124
+R3,tofoot,622638,658553,913,complete,,1946,13.18359375,1,52,1926,-28,112
+R3,paw,690427,699345,204,complete,,473,8.7890625,0,55,1926,-28,24
+R3,toe,738131,741855,69,complete,,186,13.18359375,1,44,1926,-28,28
+R3,hoof,782609,815198,640,complete,,1350,8.7890625,0,56,1356,52,24
+R3,fore,885810,917229,766,complete,,1672,13.18359375,5,48,1789,-28,52
+R3,close2,947116,970072,449,complete,,939,8.7890625,0,56,1356,60,52
+R4,spread,61949,70303,186,timing_or_status,RuntimeError('stale video'),389,8.7890625,0,48,1526,-28,52
+R4,collar,152361,164366,314,timing_or_status,RuntimeError('late or faulted'),645,8.7890625,0,49,1840,-28,52
+R4,collar,190095,200992,233,complete,,557,13.18359375,1,51,1938,-24,40
+R4,bite,246735,272429,504,electrical_or_thermal,RuntimeError('voltage or temperature'),1054,8.7890625,0,61,1521,28,56
+R4,release_neck,374658,392691,458,complete,,966,13.18359375,1,59,1969,-36,56
+R4,neck,439281,443147,79,complete,,196,8.7890625,0,48,1970,-32,56
+R4,checkneck,463206,468144,103,complete,,253,13.18359375,2,49,1970,-32,60
+R4,hold,489219,518869,583,complete,,1212,8.7890625,0,56,1418,116,60
+R4,necklift,548442,554091,114,complete,,283,13.18359375,2,48,1416,108,68
+R4,neckup,589053,591737,61,visual,RuntimeError('workspace edge changed'),141,8.7890625,0,57,1416,108,68
+R4,neckup,618486,619447,14,electrical_or_thermal,RuntimeError('voltage or temperature'),45,8.7890625,0,61,1416,108,68
+R4,neckup,646089,649332,60,electrical_or_thermal,RuntimeError('voltage or temperature'),158,8.7890625,0,61,1416,108,68
+R4,neckup,692285,697962,126,visual,RuntimeError('workspace edge changed'),291,13.18359375,3,48,1414,100,68
+R4,neckout,757990,760109,47,visual,RuntimeError('workspace edge changed'),109,8.7890625,0,48,1414,100,68
+R4,neckout,788084,789699,32,visual,RuntimeError('workspace edge changed'),81,8.7890625,0,48,1414,100,68
+R4,neckout,807472,809049,31,visual,RuntimeError('workspace edge changed'),81,8.7890625,0,52,1414,100,68
+R4,neckout,828963,831402,39,electrical_or_thermal,RuntimeError('voltage or temperature'),118,8.7890625,0,58,1414,100,68
+R4,neckout,872066,875496,81,visual,RuntimeError('workspace edge changed'),178,8.7890625,0,48,1414,100,68
+R4,neckout,895167,897941,64,visual,RuntimeError('workspace edge changed'),143,8.7890625,0,49,1414,100,68
+R4,neckout,914347,917941,71,visual,RuntimeError('workspace edge changed'),180,8.7890625,0,48,1414,100,68
+R4,high,937432,939744,51,visual,RuntimeError('workspace edge changed'),119,8.7890625,0,49,1414,100,68
+R4,high,958199,960133,41,visual,RuntimeError('workspace edge changed'),99,8.7890625,0,48,1414,100,68
+R5,rise,53626,57225,64,lag,RuntimeError('lag before next step'),172,13.18359375,2,48,1414,100,276
+R5,ship_ease,225381,227984,44,complete,,125,0.0,0,50,1414,100,100
+R5,ship_lift,267589,269602,42,electrical_or_thermal,RuntimeError('voltage or temperature'),100,4.39453125,0,67,1414,100,100
+R5,ship_lift,303590,315988,272,complete,,632,13.18359375,1,47,1414,100,96
+R5,ship_rim,377096,384248,168,visual,RuntimeError('background intrusion'),383,8.7890625,0,55,1414,100,96
+R5,ship_cross,900315,908796,206,visual,RuntimeError('background intrusion'),452,8.7890625,0,51,1414,100,96
+R5,ship_mid,1016032,1020545,114,visual,RuntimeError('side perimeter'),244,8.7890625,0,48,1414,100,96
+R5,ship_mid,1084358,1087436,58,complete,,154,8.7890625,0,48,1414,100,96
+R5,release,1117692,1120672,72,visual,RuntimeError('local perimeter movement'),161,8.7890625,0,48,1460,-28,92
+R6,fold_start,109061,118753,227,complete,,517,8.7890625,0,47,1460,-28,220
+R6,fold_arc,156070,169191,254,lag,RuntimeError('lag before next step'),675,13.18359375,1,56,1460,-28,276
+R6,fold_tuck,210165,223734,323,electrical_or_thermal,RuntimeError('voltage or temperature'),728,13.18359375,3,61,1460,-28,108
+R6,fold_back,268329,278487,240,electrical_or_thermal,RuntimeError('voltage or temperature'),546,8.7890625,0,66,1460,-28,216
+R6,fold_center,317400,336424,446,timing_or_status,RuntimeError('stale video'),1019,13.18359375,3,47,1460,-28,164
+R6,fold_inward,369512,378691,204,electrical_or_thermal,RuntimeError('voltage or temperature'),485,13.18359375,6,60,1460,-28,136
+R6,fold_rest,412861,416529,84,visual,RuntimeError('exposed background changed'),195,13.18359375,1,48,1460,-28,116
+R6,fold_rest,445360,472190,644,complete,,1438,13.18359375,5,57,1460,-28,72
+R6,fold_frame,540762,561434,523,complete,,1127,13.18359375,2,48,1460,-28,36

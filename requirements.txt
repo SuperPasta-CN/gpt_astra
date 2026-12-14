@@ -1,0 +1,2 @@
+# Offline manuscript analysis only. Full execution also depended on device-specific files.
+numpy==2.2.6

@@ -1,0 +1,172 @@
+% Self-contained pdfLaTeX manuscript. Run pdflatex twice.
+\documentclass[10pt,letterpaper]{article}
+\usepackage[letterpaper,top=0.96in,bottom=0.94in,left=1.02in,right=1.02in,headheight=14pt,headsep=14pt,footskip=30pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,graphicx,xcolor,amsmath,booktabs}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{152E42}
+\definecolor{teal}{HTML}{006F69}
+\definecolor{rust}{HTML}{AE481C}
+\definecolor{rulegray}{HTML}{A8BAC5}
+\hypersetup{colorlinks=true,urlcolor=teal,citecolor=teal,linkcolor=teal,pdftitle={A Stopped Release and a Successful Placement},pdfauthor={Anonymous}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt plus .5pt}
+\setlength{\abovecaptionskip}{5pt}
+\setlength{\belowcaptionskip}{2pt}
+\renewcommand{\baselinestretch}{1.04}
+\setlength{\emergencystretch}{1em}
+\makeatletter
+\def\ps@study{\def\@oddhead{\small\sffamily\color{teal}ROBOT MANIPULATION\hfill\color{ink}Anonymous workshop manuscript}
+\def\@oddfoot{\footnotesize\sffamily\color{ink}SO-101\quad / \quad Single-case study\hfill\thepage}\let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
+\renewcommand\section{\@startsection{section}{1}{0pt}{8pt}{3pt}{\large\bfseries\sffamily\color{ink}}}
+\renewcommand\subsection{\@startsection{subsection}{2}{0pt}{6pt}{2pt}{\normalsize\sffamily\bfseries\color{teal}}}
+\makeatother
+\pagestyle{study}
+\newcommand{\topic}[1]{\textbf{#1.}\ }
+\newcommand{\shot}[2]{\begin{minipage}[t]{.324\linewidth}\centering\includegraphics[width=\linewidth]{figures/#1.jpg}\\[-1pt]\vspace{2pt}{\footnotesize\sffamily\bfseries\color{ink}#2}\end{minipage}}
+\newcommand{\figcap}[2]{\refstepcounter{figure}\label{#1}\par{\small\textbf{Figure \thefigure.}\enspace #2\par}}
+\newcommand{\tabcap}[2]{\refstepcounter{table}\label{#1}\par{\small\textbf{Table \thetable.}\enspace #2\par}}
+\newcommand{\run}[1]{\textsf{R#1}}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\begin{document}
+{\color{teal}\hrule height 1.6pt}
+\vspace{11pt}
+{\fontsize{21}{24}\selectfont\sffamily\bfseries\color{ink}A Stopped Release and a Successful Placement\par}
+{\fontsize{13.2}{16}\selectfont\sffamily\color{teal}Auditing human-guided manipulation with two cameras and joint logs\par}
+\vspace{1pt}
+{\small\sffamily Anonymous authors\par}
+\vspace{5pt}
+\begingroup\small
+\topic{Abstract}A robot opened its gripper over a basket. A visual check interrupted the opening command, yet the toy landed inside. Which label should a curator assign to this recording? We reconstruct one human-supervised SO-101 manipulation episode from six recording blocks, 37,250 feedback samples and two camera streams. We separate controller termination, object outcome and operator involvement. Of 67 logged stages, 36 ended early, including the release. The largest wrist and overhead image changes near release occurred 346\,ms apart, on opposite sides of the final control-loop sample. We also compare three ways to pair the camera streams. For a shared host clock, monotone matching reduced the pooled 95th percentile of absolute timestamp differences from 260.9 to 54.4\,ms relative to ordinal pairing while retaining every captured frame. A nearest-time baseline reached 53.0\,ms but omitted 4,400 wrist frames. The largest effect came from the transfer block. The evidence supports a specific placement and an audit of the recording process. It cannot establish autonomous reliability or physical synchronization of camera exposures.
+\par\endgroup
+\vspace{5pt}
+\noindent\shot{grasp}{(a) Under-jaw grasp}\hfill\shot{lift}{(b) Lift beside basket}\hfill\shot{final}{(c) Final wrist view}
+\figcap{fig:task}{A human suggested reaching farther around the toy's neck. The overhead view shows the grasp and the lift. After release and arm retraction, the wrist camera shows the toy resting inside the basket. These frames represent different instants.}
+\section{What should count as success?}
+A robotics log can correctly report an interrupted command even when the intended physical effect has occurred. The distinction matters when a pipeline filters demonstrations by a Boolean completion flag. At release, the motion of the object itself can coincide with a visual stop. Truncating footage at the final command can then remove the evidence needed to judge the outcome.
+
+We study this problem in a tabletop transfer of a soft toy with a ribbon. The operator specified the goal in Chinese, corrected a missed grasp and supervised recovery. The assistant produced and revised short Python motion plans. Our first contribution is a reconstruction of the release that keeps the human correction, the controller state and the observed outcome separate. Our second is a reproducible comparison of camera matching rules on the same six blocks, including uneven frame counts and a recording interruption.
+
+\topic{Context}Code as Policies connects language instructions to robot programs~\cite{liang}. Inner Monologue examines feedback from perception and people during execution~\cite{huang}. Our question concerns how to interpret the resulting trace after execution. Low-cost imitation learning~\cite{zhao} and larger demonstration collections such as DROID~\cite{droid} motivate preserving what was observed and who supplied decisions. We train no policy and make no benchmark comparison with those systems.
+
+\topic{Assessment rule}We record a placement only when the gripper is empty, the overhead view locates the toy in the basket and a later view shows it still there after withdrawal. The rule is retrospective. It supports a human audit even if the controller did not implement an object-level success detector.
+
+\newpage
+\section{Platform, supervision and units of analysis}
+\subsection{Physical setup and intervention}
+The SO-101 follower has five arm joints and a driven gripper. A Windows host read six servo channels over a 1\,Mbaud serial link. An overhead camera observed the workspace and a wrist camera observed the fingers. Independent capture threads recorded $1280\times720$ H.264 streams at about ten frames per second. Each thread timestamped frames on the same monotonic host clock after the camera read returned. The timestamps include acquisition and buffering delays.
+
+A human asked the assistant to put the toy in a basket, first requesting a $10^\circ$/s joint-speed limit. The operator subsequently withdrew that hard limit, authorized staged execution and remained available to interrupt. After a pause for charging and cooling, the operator reset the arm and moved the toy. Our analysis starts with the new recordings. Earlier attempts informed the interaction but do not enter the stage counts.
+
+\topic{Division of labor}The operator proposed the neck below the jaw. After an unsuccessful attempt, the operator wrote, in translation, ``Reach the left finger a little farther around the left side of the neck.'' The assistant used camera snapshots and device feedback to revise waypoints. A local program interpolated targets, checked telemetry and inspected new camera frames. The software evolved during the episode. The final controller file retains a restriction to the last retraction phase. Model checkpoint, decoding configuration and a synchronized prompt log were unavailable. No trained task-specific policy appears in the archived control path. Human contributions below come from the conversation and cannot be assigned exact sensor timestamps.
+
+\subsection{Evidence and counting rules}
+We define a \emph{stage} as an invocation with a nonempty feedback log and an associated result. A stop is a recorded incomplete invocation. A position write is a logged group command, which can change several target values simultaneously. We exclude read-only snapshots and setup failures that produced no feedback rows. Camera blocks can contain gaps between stages, and several invocations can pursue the same movement.
+
+\tabcap{tab:blocks}{Six blocks after the reset. Last two columns report within-block 95th percentile absolute host-time differences (ms). The path uses the 65\,ms penalty defined in Section~\ref{sec:pair}.}
+\begin{center}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrr@{}}
+\toprule
+ID & Activity & Overhead & Wrist & Stages & Stops & Ordinal & Path\\
+\midrule
+R1 & Camera setup & 1,340 & 1,337 & 0 & 0 & 170.1 & 38.7\\
+R2 & Approach & 4,983 & 4,983 & 11 & 6 & 19.2 & 19.2\\
+R3 & Contact attempts & 13,384 & 13,387 & 16 & 2 & 68.6 & 47.6\\
+R4 & Neck grasp and lift & 13,020 & 13,020 & 22 & 16 & 47.9 & 47.9\\
+R5 & Transfer and release & 11,522 & 11,521 & 9 & 6 & 353.7 & 54.5\\
+R6 & Retraction and framing & 5,932 & 5,933 & 9 & 6 & 54.9 & 59.6\\
+\midrule
+All & Pooled & 50,181 & 50,181 & 67 & 36 & 260.9 & 54.4\\
+\bottomrule
+\end{tabular*}
+\end{center}
+\topic{Checks and stops}The scripts used a MuJoCo model~\cite{mujoco} for geometric checks, local limits on tracking error and tests of frame freshness and visual change. These checks screened proposed motion in this setup. They provide no certified separation or thermal guarantees. The logs contain 16,945 group writes. Of 67 stages, 31 completed. The 36 other stages comprise 16 visual events, nine timing or device-status events, eight combined voltage/temperature events, two tracking-lag events and one file-access error. These categories describe program messages. The logs do not establish the physical cause of each one.
+
+\topic{Recorded speeds}We converted the magnitude of the logged speed channel using $360/4096$ degrees per count. At least one axis exceeded the initial request in 47 of 37,250 samples across 20 stages. The maximum was $13.18^\circ$/s. Sample counts do not estimate time above threshold or bound unobserved peaks.
+
+\newpage
+\section{Reconstructing the placement}
+\subsection{What changed after the missed grasp?}
+An early closure in \run{3} ended at jaw position 1,356 and load 60 in device units. After the operator suggested deeper contact, \run{4} ended its revised closure at 1,418 and 116. On the first lift these values were 1,416 and 108, with the toy visible between the fingers. Different poses, targets and contacts preclude attributing the change to the prompt alone.
+
+In \run{5} the shoulder lagged its target. A 44-write adjustment lowered the reported shoulder load from 276 to 100 with zero measured motion. An encoder-based video edit omits this intervention. Later, the operator reconfirmed clearance after a hand appeared at the edge of the overhead view.
+
+\subsection{Why the release record has two valid labels}
+The jaw read 1,414 and 100 after centering. A local visual change stopped the release after 72 of 356 planned writes. The settled readout was 1,460 and $-28$. Together, the two views show empty fingers and the toy inside the basket. A later wrist view confirms retention (Figure~\ref{fig:task}c).
+\vspace{3pt}
+
+\noindent\shot{before}{(a) Before opening}\hfill\shot{empty}{(b) Wrist after release}\hfill\shot{release}{(c) Overhead after release}
+\figcap{fig:release}{The arm partly occludes the basket in (a). The empty gripper in (b) leaves the landing location ambiguous. View (c) supplies that missing evidence.}
+
+\topic{Timing check}We sampled every fourth row and column of each luma plane and counted pixels changing by more than 35 levels out of 255 between consecutive frames. We examined \run{5} from 1119.7 to 1121.7 seconds using each camera's own host timestamps. The analysis is post hoc and independent of the controller's visual check.
+\input{trace.tex}
+\figcap{fig:change}{Each bar is one frame difference. The two rows use separate vertical scales. The vertical rule marks the final in-loop feedback sample at 1120.672\,s. Neither the peak positions nor their separation measure camera exposure latency.}
+
+The wrist peak (23.39\%) preceded the final sample by 29\,ms. The overhead peak (2.69\%) came 317\,ms after it. Changing the threshold to 25 or 45 left both peak times unchanged. The 346\,ms separation describes two views of different visual events. The toy leaves the wrist view before its motion is most apparent overhead. Pixel differences alone cannot identify contact, flight time or a precise release instant.
+
+\newpage
+\section{Pairing cameras without discarding evidence}\label{sec:pair}
+\subsection{Offline comparison}
+Equal total frame counts can hide drift within individual recording blocks (Table~\ref{tab:blocks}). We compared ordinal pairing, overhead-to-wrist nearest time and a monotone path that covers every source frame. Each method starts afresh in each block. We measure absolute differences between timestamps attached by the host. We do not use image content or ground-truth hardware triggers.
+
+For sorted timestamps $a_i$ and $b_j$ in seconds, the path minimizes accumulated squared differences with an extra cost for advancing only one stream. Following the banded dynamic programming construction of Sakoe and Chiba~\cite{sakoe}, we use
+\[
+D_{ij}=(a_i-b_j)^2+
+\min\bigl\{D_{i-1,j-1},\ D_{i-1,j}+\lambda^2,\ D_{i,j-1}+\lambda^2\bigr\}.
+\]
+The path starts at the first pair, ends at the last and stays within $|i-j|\leq16$. A horizontal or vertical step reuses a frame. At a tie we prefer the diagonal, then advancing the overhead stream. The archived edit used $\lambda=0.065$\,s. This repeat penalty places no hard bound on timestamp differences. We also evaluate zero and twice that value. The band width is specific to these recordings.
+
+\tabcap{tab:align}{Pooled timestamp discrepancies across the six blocks. A pair above 100\,ms differs by more than one nominal frame period. Gaps and repeated frames are retained for this comparison. Percentiles use linear interpolation.}
+\begin{center}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Method & Pairs & Median (ms) & P95 (ms) & P99 (ms) & $>100$\,ms\\
+\midrule
+Ordinal, shorter length & 50,177 & 54.3 & 260.9 & 356.4 & 10,703\\
+Nearest wrist time & 50,181 & 40.1 & 53.0 & 54.8 & 4\\
+Path, 0\,ms & 50,575 & 41.2 & 54.1 & 59.8 & 12\\
+Path, 65\,ms & 50,281 & 41.6 & 54.4 & 60.6 & 38\\
+Path, 130\,ms & 50,200 & 41.7 & 54.5 & 62.0 & 121\\
+\bottomrule
+\end{tabular*}
+\end{center}
+\subsection{What the baselines reveal}
+\topic{Coverage has a price}Nearest-time pairing gave the smallest pooled discrepancy but never selected 4,400 of the 50,181 wrist frames (8.8\%). The 65\,ms path covered both streams, repeating 100 overhead and 100 wrist frames. Increasing the penalty reduced repeated frames but increased the number of large differences. At zero penalty, only 12 pairs exceeded 100\,ms, at a cost of 394 extra frame uses per camera. When the goal is low skew alone, the default path is difficult to justify over nearest time.
+
+\topic{The effect depends on the block}An interruption in \run{3} left a 114.935\,s gap in the wrist stream. Ordinal pairing produced a maximum offset of 115.118\,s there. Yet the largest block-level ordinal P95 occurred in \run{5}, whose largest inter-frame interval was below 0.5\,s. The pooled contrast therefore cannot be explained solely by the long gap. For \run{6}, enforcing coverage increased P95 by 4.7\,ms. A single pooled statistic conceals both behaviors.
+
+\topic{Excluding the transfer block}We removed \run{5} post hoc because it accounted for 10,182 of 10,703 ordinal pairs above 100\,ms. Recomputing pooled P95 on the five remaining blocks gives 67.4\,ms for ordinal pairing, 51.8\,ms for the 65\,ms path and 48.6\,ms for nearest time. The overall ranking persists, but the gap between ordinal and path matching shrinks from 206.5 to 15.5\,ms before rounding. The benefit of full coverage is clearest in the transfer block, where nearest time missed 2,280 wrist frames.
+
+\topic{Scope of the comparison}Percentiles weight emitted pairs equally. The methods emit different sets of pairs, and neighboring frames share visual content. These are descriptive statistics of a fixed recording. There is no independent estimate of camera skew at exposure and no inference over a population of tasks.
+
+\newpage
+\section{Implications for demonstration curation}
+\subsection{Keep controller state and object outcome separate}
+For this release, a curator who retains only stages marked complete would remove the transfer's decisive event. Conversely, accepting every completed stage would retain earlier closures that did not lead to transport. We suggest retaining the original status and attaching an object-level observation, a source for that observation and any operator intervention. Allow an unknown outcome when the views are inconclusive.
+
+\tabcap{tab:labels}{Example annotations for this case. The last column records evidence available to a reviewer and avoids treating a load reading as a grasp classifier.}
+\begin{center}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}p{.18\linewidth}p{.18\linewidth}p{.51\linewidth}@{}}
+\toprule
+Stage & Controller & Object evidence and human involvement\\
+\midrule
+R4 hold & Completed & Operator suggested deeper contact. Retention became visible in the subsequent lift.\\[3pt]
+R5 release & Visual stop & Fingers empty at the wrist. Overhead view locates the toy in the basket after the stop.\\[3pt]
+R6 framing & Completed & Operator requested a final view. The wrist camera shows the toy and the rim together.\\
+\bottomrule
+\end{tabular*}
+\end{center}
+\subsection{Editing is a separate measurement decision}
+The full composite contains 50,281 pairs and spans 5,020.579\,s after joining blocks and shortening a common outage. The motion edit contains 6,930 pairs in 692.790\,s. Its heuristic groups encoder changes above local jitter and includes a short tail for the landing. The edit retains 50 consecutive pairs at the end, displayed for five seconds. A separate 77-sample check later in the same pose found no encoder span on any joint over 6.4185\,s. That later interval is distinct from the five seconds shown. Neither video duration measures uninterrupted robot execution time.
+
+\subsection{Limitations and next experiment}
+One operator helped recover a single placement in one scene. The operator's advice, changing software, object motion and repeated attempts cannot be separated retrospectively. Exact model settings and time-aligned human inputs are missing. The camera views allow a visual judgment of placement but provide no calibrated force, clearance or human proximity labels. A visual stop does not establish that an intrusion occurred. Likewise, a temperature-related message does not diagnose a sensor fault.
+
+A prospective study could freeze the software, preregister basket-containment and post-release criteria, randomize initial toy poses and record every intervention on the host clock. Independent raters could compare clips ending at controller termination against clips with a fixed observation tail. Their disagreement would test how often stopping the recording early changes an outcome label. Here the recorded stop and the observed placement are compatible, and preserving both is essential to interpreting the demonstration.
+
+\begingroup
+\small
+\setlength{\parskip}{1pt}
+\input{references.tex}
+\endgroup
+\end{document}

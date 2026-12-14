@@ -1,0 +1,18 @@
+{
+  "motion_frames": 6930,
+  "motion_ms": 692790,
+  "hold_frames": 50,
+  "hold_clip_ms": 5000,
+  "readback_count": 77,
+  "readback_duration_s": 6.4185,
+  "readback_span_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "readback_start_s": 576.6157,
+  "movie_hold_start_s": 561.1785
+}
